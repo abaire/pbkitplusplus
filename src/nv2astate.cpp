@@ -1228,6 +1228,16 @@ void NV2AState::SetBlendColorConstant(uint32_t color) const {
   Pushbuffer::End();
 }
 
+void NV2AState::SetSmoothingControl(bool enable, bool alpha_to_coverage, bool alpha_opaque,
+                                    uint32_t top_left_pixel_mask, uint32_t top_right_pixel_mask,
+                                    uint32_t bottom_left_pixel_mask, uint32_t bottom_right_pixel_mask) const {
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_SMOOTHING_CONTROL,
+                   MakeSmoothingControl(enable, alpha_to_coverage, alpha_opaque, top_left_pixel_mask,
+                                        top_right_pixel_mask, bottom_left_pixel_mask, bottom_right_pixel_mask));
+  Pushbuffer::End();
+}
+
 void NV2AState::SetAlphaReference(uint32_t alpha) const {
   Pushbuffer::Begin();
   Pushbuffer::Push(NV097_SET_ALPHA_REF, alpha);

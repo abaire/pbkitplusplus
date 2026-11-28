@@ -155,7 +155,61 @@
 #define NV09F_CONTROL_POINT_OUT NV_IMAGE_BLIT_POINT_OUT
 #define NV09F_SIZE NV_IMAGE_BLIT_SIZE
 
+// Controls how fragments are written to antialiased surfaces (see NV097_SET_SURFACE_FORMAT_ANTI_ALIASING).
+//
+// Terminology: a "pixel" is one position in the surface as addressed by vertex coordinates. An antialiased surface
+// stores several "samples" per pixel, so its backing memory is larger than its pixel dimensions:
+//   ANTI_ALIASING_CENTER_1: 1 sample per pixel.
+//   ANTI_ALIASING_CENTER_CORNER_2: 2 samples per pixel, side by side (left, right); memory is 2x as wide.
+//   ANTI_ALIASING_SQUARE_OFFSET_4: 4 samples per pixel in a 2x2 grid; memory is 2x as wide and 2x as tall.
+//
+// The pbkit default is 0xFFFF0001 (multisample enabled, all samples writable).
 #define NV097_SET_SMOOTHING_CONTROL 0x00001D7C
+
+// Multisample enable. When set, primitive edge coverage is evaluated per sample, so a pixel on an edge can have some
+// samples covered and others not. When cleared, coverage is evaluated once per pixel and the result applies to all of
+// the pixel's samples. This makes no difference with ANTI_ALIASING_CENTER_1.
+//
+// NV097_SET_LINE_SMOOTH_ENABLE and NV097_SET_POLY_SMOOTH_ENABLE only take effect when this is cleared; when it is set
+// they have no visible effect. Unsmoothed lines are drawn slightly wider when it is set. ALPHA_COVERAGE_ENABLE,
+// ALPHA_OPAQUE_ENABLE, and the SAMPLE_WRITE_MASK_* fields behave the same whether or not it is set.
+#define NV097_SET_SMOOTHING_CONTROL_MULTISAMPLE_ENABLE 0x0000000F
+#define NV097_SET_SMOOTHING_CONTROL_MULTISAMPLE_ENABLE_OFF 0
+#define NV097_SET_SMOOTHING_CONTROL_MULTISAMPLE_ENABLE_ON 1
+
+// Alpha to coverage. Uses the fragment alpha to decide how many samples to write, so that partial transparency is
+// approximated by writing only some samples rather than by blending. Samples are selected with a fixed dither over
+// each 2x2 block of pixels: round(alpha * N / 255) of the block's N samples are written (N = 4, 8, or 16 for CENTER_1,
+// CENTER_CORNER_2, and SQUARE_OFFSET_4). The written samples receive the unmodified fragment color.
+#define NV097_SET_SMOOTHING_CONTROL_ALPHA_COVERAGE_ENABLE 0x000000F0
+#define NV097_SET_SMOOTHING_CONTROL_ALPHA_COVERAGE_ENABLE_OFF 0
+#define NV097_SET_SMOOTHING_CONTROL_ALPHA_COVERAGE_ENABLE_ON 1
+
+// Alpha opaque. Replaces the fragment alpha with 1.0 after ALPHA_COVERAGE_ENABLE has used it and before blending, so
+// covered samples are written fully opaque and the stored alpha is 0xFF.
+#define NV097_SET_SMOOTHING_CONTROL_ALPHA_OPAQUE_ENABLE 0x00000F00
+#define NV097_SET_SMOOTHING_CONTROL_ALPHA_OPAQUE_ENABLE_OFF 0
+#define NV097_SET_SMOOTHING_CONTROL_ALPHA_OPAQUE_ENABLE_ON 1
+
+// Sample write masks. The surface is divided into 2x2 blocks of pixels, and each of the four fields below is the
+// 4-bit sample write mask for one pixel position within every block:
+//   SAMPLE_WRITE_MASK_TOP_LEFT_PIXEL: the pixel at (even x, even y).
+//   SAMPLE_WRITE_MASK_TOP_RIGHT_PIXEL: the pixel at (odd x, even y).
+//   SAMPLE_WRITE_MASK_BOTTOM_LEFT_PIXEL: the pixel at (even x, odd y).
+//   SAMPLE_WRITE_MASK_BOTTOM_RIGHT_PIXEL: the pixel at (odd x, odd y).
+//
+// Within each field, a sample of that pixel is written only if its bit is set:
+//   ANTI_ALIASING_SQUARE_OFFSET_4: 0x1 = top left, 0x2 = top right, 0x4 = bottom left, 0x8 = bottom right sample.
+//   ANTI_ALIASING_CENTER_CORNER_2: 0x1 = left sample, 0x2 = right sample. 0x4 and 0x8 have no effect.
+//   ANTI_ALIASING_CENTER_1: 0x1 = the pixel's only sample. 0x2, 0x4, and 0x8 have no effect.
+//
+// The blocks are aligned to the surface's own pixel coordinates: the pixel at the start of the surface (its
+// SET_SURFACE_COLOR_OFFSET) is always a top left pixel. Block alignment does not change with the position of the
+// geometry, the SET_SURFACE_CLIP_HORIZONTAL/VERTICAL origin, or where in memory the surface starts.
+#define NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_TOP_LEFT_PIXEL 0x000F0000
+#define NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_TOP_RIGHT_PIXEL 0x00F00000
+#define NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_BOTTOM_LEFT_PIXEL 0x0F000000
+#define NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_BOTTOM_RIGHT_PIXEL 0xF0000000
 
 #define NV097_SET_STENCIL_FUNC_V_NEVER 0x200
 #define NV097_SET_STENCIL_FUNC_V_LESS 0x201

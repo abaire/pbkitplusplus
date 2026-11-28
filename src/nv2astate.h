@@ -734,6 +734,40 @@ class NV2AState {
   //! Sets the blend color (and alpha) used by the V_CONSTANT_COLOR and V_CONSTANT_ALPHA blend factors.
   void SetBlendColorConstant(uint32_t color) const;
 
+  //! Returns the NV097_SET_SMOOTHING_CONTROL value for the given multisample settings.
+  //!
+  //! enable - Evaluates primitive edge coverage per sample instead of per pixel. Line and polygon smoothing only take
+  //!     effect when this is false.
+  //! alpha_to_coverage - Derives per-sample coverage from the fragment alpha, dithered over each 2x2 block of pixels.
+  //! alpha_opaque - Replaces the fragment alpha with 1.0 after alpha to coverage and before blending.
+  //! top_left_pixel_mask, top_right_pixel_mask, bottom_left_pixel_mask, bottom_right_pixel_mask - 4-bit sample write
+  //!     masks for each pixel position within every 2x2 block of pixels. See the
+  //!     NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_* defines for the meaning of each bit.
+  static constexpr uint32_t MakeSmoothingControl(bool enable, bool alpha_to_coverage = false, bool alpha_opaque = false,
+                                                 uint32_t top_left_pixel_mask = 0xF,
+                                                 uint32_t top_right_pixel_mask = 0xF,
+                                                 uint32_t bottom_left_pixel_mask = 0xF,
+                                                 uint32_t bottom_right_pixel_mask = 0xF) {
+    return SET_MASK(NV097_SET_SMOOTHING_CONTROL_MULTISAMPLE_ENABLE,
+                    enable ? NV097_SET_SMOOTHING_CONTROL_MULTISAMPLE_ENABLE_ON
+                           : NV097_SET_SMOOTHING_CONTROL_MULTISAMPLE_ENABLE_OFF) |
+           SET_MASK(NV097_SET_SMOOTHING_CONTROL_ALPHA_COVERAGE_ENABLE,
+                    alpha_to_coverage ? NV097_SET_SMOOTHING_CONTROL_ALPHA_COVERAGE_ENABLE_ON
+                                      : NV097_SET_SMOOTHING_CONTROL_ALPHA_COVERAGE_ENABLE_OFF) |
+           SET_MASK(NV097_SET_SMOOTHING_CONTROL_ALPHA_OPAQUE_ENABLE,
+                    alpha_opaque ? NV097_SET_SMOOTHING_CONTROL_ALPHA_OPAQUE_ENABLE_ON
+                                 : NV097_SET_SMOOTHING_CONTROL_ALPHA_OPAQUE_ENABLE_OFF) |
+           SET_MASK(NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_TOP_LEFT_PIXEL, top_left_pixel_mask) |
+           SET_MASK(NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_TOP_RIGHT_PIXEL, top_right_pixel_mask) |
+           SET_MASK(NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_BOTTOM_LEFT_PIXEL, bottom_left_pixel_mask) |
+           SET_MASK(NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_BOTTOM_RIGHT_PIXEL, bottom_right_pixel_mask);
+  }
+
+  //! Sets NV097_SET_SMOOTHING_CONTROL. See MakeSmoothingControl.
+  void SetSmoothingControl(bool enable, bool alpha_to_coverage = false, bool alpha_opaque = false,
+                           uint32_t top_left_pixel_mask = 0xF, uint32_t top_right_pixel_mask = 0xF,
+                           uint32_t bottom_left_pixel_mask = 0xF, uint32_t bottom_right_pixel_mask = 0xF) const;
+
   //! Sets the alpha reference value (NV097_SET_ALPHA_REF) used by NV097_SET_ALPHA_FUNC.
   void SetAlphaReference(uint32_t alpha_byte) const;
 
