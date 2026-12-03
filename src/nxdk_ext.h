@@ -101,6 +101,13 @@
 
 // From https://github.com/xemu-project/xemu/pull/1937#issuecomment-2692650398
 #define NV097_SET_CONTROL0_TEXTURE_PERSPECTIVE_ENABLE (1 << 20)
+#ifndef NV097_SET_CONTROL0_COLOR_SPACE_CONVERT_FULL_RANGE_CRYCB_TO_RGB
+// Whereas NV097_SET_CONTROL0_COLOR_SPACE_CONVERT_CRYCB_TO_RGB (0x10 << 24) applies studio-swing BT.601 conversion
+// (Y in [16..235], Cb/Cr in [16..240] centered at 128), this mode applies full-range BT.601 conversion (Y in
+// [0..255], unsigned Cb/Cr in [0..255] centered at 128, with no luma offset or scaling).
+// See https://en.wikipedia.org/wiki/YCbCr#ITU-R_BT.601_conversion
+#define NV097_SET_CONTROL0_COLOR_SPACE_CONVERT_FULL_RANGE_CRYCB_TO_RGB (0x20 << 24)
+#endif
 
 #define NV097_SET_TEXTURE_CONTROL0_ANISOTROPY 0x30
 
